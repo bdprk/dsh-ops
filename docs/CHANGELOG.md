@@ -7,6 +7,12 @@ this package adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+- Wait for native publication and the replacement controller's initial scope pass before a row
+  `apply` resolves, so applying a native or integration row to an existing Agent cannot expose the
+  official tools it replaces for one model step (#1383).
+- 行 `apply` 现在会等待 native 发布和替换控制器的首次作用域扫描完成；把 native 或 integration
+  模式行应用到已有 Agent 时，首个模型步骤不会再看到本应被替换的官方工具（#1383）。
+
 ## [0.5.13] — [release notes](release-notes/v0.5.13.md)
 
 - Add an always-visible host-tool whitelist beside **Organize tools**: check cataloged host targets, save `pinnedHostTools` without a model call, and see or clear pins whose catalog entry is gone. The card requires an explicit catalog and rejects stale or invented targets; host authority is unchanged.
