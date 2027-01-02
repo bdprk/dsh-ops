@@ -50,17 +50,34 @@ await test('the fragment declares the ops-ptc identity and records its upstream 
   assert.ok(pluginCount >= 20, 'the fragment carries the upstream plugin list, not a stub')
 })
 
-await test('the selector shows a Chinese description under the unchanged preset name', () => {
-  // The host renders config.name and config.description verbatim in the preset
-  // selector, so these two strings are user-visible text. Pin the exact Chinese
-  // sentence and keep the ASCII name, which must read the same in every locale.
-  const expectedDescription = '代码驱动的 PTC 工具面，由 dsh-ops 的 ops_* 工具扩展。'
+await test('the fragment carries progress updates and every restored official capability row', () => {
+  const plugins = parsePreset(text).row.config.plugins
+  const byId = new Map(plugins.map(row => [row.id, row]))
+  assert.equal(byId.get('progress-updates')?.name, '@deepseek-ai/dsh-progress-updates',
+    'the behavior:progress-updates prompt plugin is present in the generated fragment')
+  for (const [id, name] of [
+    ['tool-fs', '@deepseek-ai/dsh-tool-fs'],
+    ['tool-jobs', '@deepseek-ai/dsh-tool-jobs'],
+    ['tool-schedule', '@deepseek-ai/dsh-tool-schedule'],
+    ['tool-web', '@deepseek-ai/dsh-tool-web'],
+    ['tool-document', '@deepseek-ai/dsh-tool-document'],
+    ['tool-plugin-manager', '@deepseek-ai/dsh-plugin-manager/tools'],
+  ]) {
+    assert.equal(byId.get(id)?.name, name, `the fragment declares the upstream ${id} row`)
+  }
+})
+
+await test('the selector shows the shipped English default description under the unchanged preset name', () => {
+  // The host preset schema carries one unlocalized description string and only
+  // translates its own built-in preset ids. ops-ptc publishes its own copy, so
+  // the fragment ships an English default that every UI locale renders verbatim.
+  const expectedDescription = 'Code-driven PTC tool surface, extended by dsh-ops ops_* tools.'
   assert.equal(PRESET_NAME, 'OPS (PTC)')
   assert.equal(PRESET_DESCRIPTION, expectedDescription)
   const { document } = parsePreset(text)
   const config = document[0].insert[0].config
   assert.equal(config.name, 'OPS (PTC)')
-  assert.equal(config.description, expectedDescription, 'the shipped fragment carries the Chinese selector text')
+  assert.equal(config.description, expectedDescription, 'the shipped fragment carries the English default selector text')
 })
 
 await test('the registry preset has one document row and no retired office row', () => {
